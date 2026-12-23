@@ -16,4 +16,28 @@ const createBooking = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const bookingController = { createBooking };
+
+
+
+
+const getMyBookings = catchAsync(async (req: Request, res: Response) => {
+  const result = await bookingServices.getMyBookingsFromDb(
+    req.user!.userId,
+    {
+      page: Number(req.query.page) || 1,
+      limit: Number(req.query.limit) || 10,
+    },
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "My bookings retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+
+
+export const bookingController = { createBooking  , getMyBookings};

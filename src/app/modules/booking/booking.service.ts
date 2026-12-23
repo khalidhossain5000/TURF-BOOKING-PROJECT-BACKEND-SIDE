@@ -10,38 +10,68 @@ const createBookingInDb = async (
 ) => {
   const { turfId, date, startHour, endHour } = payload;
 
-  //  The turf must exist and be active
-  const turf = await prisma.turf.findUnique({ where: { id: turfId } });
+  // Validate booking hours
+  if (
+    !Number.isInteger(startHour) ||
+    !Number.isInteger(endHour) ||
+    startHour >= endHour
+  ) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Invalid booking time",
+    );
+  }
+
+  // The turf must exist and be active
+  const turf = await prisma.turf.findUnique({
+    where: { id: turfId },
+  });
+
   if (!turf || !turf.isActive) {
     throw new AppError(httpStatus.NOT_FOUND, "Turf not found");
   }
 
   // The whole time range must be inside opening hours
   if (startHour < turf.openHour || endHour > turf.closeHour) {
-    throw new AppError(httpStatus.BAD_REQUEST, "The turf is closed at this time");
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "The turf is closed at this time",
+    );
   }
 
-  //  No booking in the past (Bangladesh time is +06:00)
+  const now = new Date();
+
+  // No booking in the past (Bangladesh time)
   const hour = String(startHour).padStart(2, "0");
-  if (new Date(`${date}T${hour}:00:00+06:00`) <= new Date()) {
-    throw new AppError(httpStatus.BAD_REQUEST, "You cannot book a past time");
+
+  const slotStart = new Date(
+    `${date}T${hour}:00:00+06:00`,
+  );
+
+  if (slotStart <= now) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "You cannot book a past time",
+    );
   }
 
-  const bookingDate = new Date(date);
+  const bookingDate = new Date(`${date}T00:00:00.000Z`);
 
-  //ancel expired unpaid bookings so their time becomes free
+  //  Update expired pending bookings
   await prisma.booking.updateMany({
     where: {
       turfId,
       date: bookingDate,
       status: "PENDING",
-      expiresAt: { lt: new Date() },
+      expiresAt: { lte: now },
     },
-    data: { status: "CANCELLED" },
+    data: {
+      status: "EXPIRED",
+    },
   });
 
   try {
-    // Save the booking; the server calculates the amount
+    // Create booking
     return await prisma.booking.create({
       data: {
         playerId,
@@ -50,17 +80,76 @@ const createBookingInDb = async (
         startHour,
         endHour,
         amount: (endHour - startHour) * turf.pricePerHour,
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       },
     });
   } catch (error) {
-    // The database rejected an overlapping time
+    // Handle overlapping booking
     const details = inspect(error, { depth: 5 });
-    if (details.includes("no_overlapping_booking") || details.includes("23P01")) {
-      throw new AppError(httpStatus.CONFLICT, "This time is already booked");
+
+    if (
+      details.includes("no_overlapping_booking") ||
+      details.includes("23P01")
+    ) {
+      throw new AppError(
+        httpStatus.CONFLICT,
+        "This time is already booked",
+      );
     }
+
     throw error;
   }
 };
 
-export const bookingServices = { createBookingInDb };
+
+
+
+
+const getMyBookingsFromDb = async (
+  playerId: string,
+  options: {
+    page?: number;
+    limit?: number;
+  },
+) => {
+  const page = Number(options.page) || 1;
+  const limit = Number(options.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const result = await prisma.booking.findMany({
+    where: {
+      playerId,
+    },
+    include: {
+      turf: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+    skip,
+    take: limit,
+  });
+
+  const total = await prisma.booking.count({
+    where: {
+      playerId,
+    },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: result,
+  };
+};
+
+
+
+
+
+
+export const bookingServices = { createBookingInDb,getMyBookingsFromDb };
