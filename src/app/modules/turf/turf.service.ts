@@ -269,7 +269,7 @@ const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
       turfId,
       date: { gte: today },
       OR: [
-        { status: { in: ["PAID", "APPROVED"] } },
+        { status: { in: ["PAID", "CONFIRMED"] } },
         { status: "PENDING", expiresAt: { gt: new Date() } }, // payment in progress
       ],
     },
@@ -290,48 +290,81 @@ const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
 };
 
 
+
+
+
+
 const getTurfSlotsFromDb = async (
   turfId: string,
   date: string,
 ) => {
-  
-    //  check the date format (YYYY-MM-DD)
+  // 1. Validate date format
   if (!z.iso.date().safeParse(date).success) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Date must be like YYYY-MM-DD");
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Date must be like YYYY-MM-DD",
+    );
   }
 
-
-   // find the turf
-  const turf = await prisma.turf.findUnique({ where: { id: turfId } });
+  // 2. Find the turf
+  const turf = await prisma.turf.findUnique({
+    where: { id: turfId },
+  });
 
   if (!turf || !turf.isActive) {
     throw new AppError(httpStatus.NOT_FOUND, "Turf not found");
   }
 
-// get the bookings that occupy time on this day
+  const now = new Date();
+  const bookingDate = new Date(`${date}T00:00:00.000Z`);
+
+  // 3. Update expired pending bookings
+  await prisma.booking.updateMany({
+    where: {
+      turfId,
+      date: bookingDate,
+      status: "PENDING",
+      expiresAt: { lte: now },
+    },
+    data: {
+      status: "EXPIRED",
+    },
+  });
+
+  // 4. Get active bookings for this date
   const bookings = await prisma.booking.findMany({
     where: {
       turfId,
-      date: new Date(date),
+      date: bookingDate,
       OR: [
-        { status: { in: ["PAID", "APPROVED", "COMPLETED"] } },
-        { status: "PENDING", expiresAt: { gt: new Date() } }, // not expired yet
+        { status: "CONFIRMED" },
+        {
+          status: "PENDING",
+          expiresAt: { gt: now },
+        },
       ],
     },
+    select: {
+      startHour: true,
+      endHour: true,
+    },
   });
-  // make one slot for every hour the turf is open
+
+  // 5. Generate hourly slots
   const slots = [];
 
   for (let hour = turf.openHour; hour < turf.closeHour; hour++) {
     const isBooked = bookings.some(
-      (booking) => hour >= booking.startHour && hour < booking.endHour,
+      (booking) =>
+        hour >= booking.startHour && hour < booking.endHour,
     );
 
-    // Bangladesh time is 
+    // Bangladesh time (UTC+6)
     const slotStart = new Date(
       `${date}T${String(hour).padStart(2, "0")}:00:00+06:00`,
     );
-    const isPast = slotStart <= new Date();
+
+    const isPast = slotStart <= now;
 
     slots.push({
       startHour: hour,
@@ -343,7 +376,6 @@ const getTurfSlotsFromDb = async (
 
   return slots;
 };
-
 
 export const turfServices = {
     createTurfInDb,

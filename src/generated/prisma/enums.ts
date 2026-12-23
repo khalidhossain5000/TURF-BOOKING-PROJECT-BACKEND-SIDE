@@ -46,7 +46,7 @@ export type SportType = (typeof SportType)[keyof typeof SportType]
 export const BookingStatus = {
   PENDING: 'PENDING',
   PAID: 'PAID',
-  APPROVED: 'APPROVED',
+  CONFIRMED: 'CONFIRMED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED',
   EXPIRED: 'EXPIRED'
