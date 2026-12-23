@@ -1,5 +1,14 @@
 import { Router } from "express";
+import { validateRequest } from "../../middleware/validateRequest";
+import { authValidation } from "./authValidation";
+import { authController } from "./auth.controller";
 
-const authRouter = Router();
+const router = Router();
 
-export default authRouter;
+//register user
+
+router.post("/",validateRequest(authValidation.registerSchema),authController.registerUser)
+
+
+
+export const authRoutes=router

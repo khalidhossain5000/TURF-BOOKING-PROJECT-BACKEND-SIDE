@@ -1,5 +1,5 @@
 import { Router } from "express";
 
-const turfRouter = Router();
+const router = Router();
 
-export default turfRouter;
+export const turfRoutes = router;

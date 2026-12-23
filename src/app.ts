@@ -1,11 +1,11 @@
 import express, { Application } from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
-import bookingRouter from "./app/modules/booking/booking.router"
-import paymentRouter from "./app/modules/payment/payment.router"
-import turfRouter from "./app/modules/turf/turf.router"
-import authRouter from "./app/modules/auth/auth.router"
+import { bookingRoutes } from "./app/modules/booking/booking.router"
+import { paymentRoutes } from "./app/modules/payment/payment.router"
+import { turfRoutes } from "./app/modules/turf/turf.router"
 import { notFound } from "./app/middleware/notFound"
+import { authRoutes } from "./app/modules/auth/auth.router"
 
 
 const app:Application=express()
@@ -23,10 +23,10 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/v1/bookings", bookingRouter);
-app.use("/api/v1/payments", paymentRouter);
-app.use("/api/v1/turfs", turfRouter);
-app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/bookings", bookingRoutes);
+app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/turfs", turfRoutes);
+app.use("/api/v1/auth", authRoutes);
 
 
 

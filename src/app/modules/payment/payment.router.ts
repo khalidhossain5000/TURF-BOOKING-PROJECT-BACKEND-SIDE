@@ -1,5 +1,5 @@
 import { Router } from "express";
 
-const paymentRouter = Router();
+const router = Router();
 
-export default paymentRouter;
+export const paymentRoutes = router;
