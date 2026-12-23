@@ -1,5 +1,5 @@
 import { UploadApiResponse } from "cloudinary";
-import { ICreateTurfPayload } from "./turf.interface";
+import { ICreateTurfPayload, IUpdateTurfPayload } from "./turf.interface";
 import { cloudinary } from "../../lib/cloudinary";
 import { AppError } from "../../utils/AppError";
 import httpStatus from "http-status"
@@ -79,6 +79,9 @@ const getAllTurfsFromDb = async (query: IQuery) => {
         andConditions.push({
             OR: [
                 { name: { contains: query.searchTerm, mode: "insensitive" } },
+                { address: { contains: query.searchTerm, mode: "insensitive" } },
+                { city: { contains: query.searchTerm, mode: "insensitive" } },
+                { area: { contains: query.searchTerm, mode: "insensitive" } },
               
                 {
                     description: {
@@ -108,7 +111,11 @@ const getAllTurfsFromDb = async (query: IQuery) => {
         },
         include: {
            bookings:true,
-           owner:true
+           owner:{
+            omit:{
+                password:true
+            }
+           }
         }
     })
 
@@ -137,8 +144,157 @@ const getAllTurfsFromDb = async (query: IQuery) => {
 
 }
 
+const getTurfDetailsFromDb = async (turfId: string) => {
+    const turf = await prisma.turf.findUnique({
+        where: { id: turfId },
+        include: {
+            bookings: true,
+            owner: {
+                omit: {
+                    password: true
+                }
+            }
+        }
+    })
+
+    if (!turf) {
+        throw new AppError(httpStatus.NOT_FOUND, "Turf not found")
+    }
+
+    return turf
+}
+
+const updateTurfInDb = async (
+  turfImage: Express.Multer.File | undefined,
+  payload: IUpdateTurfPayload,
+  turfId: string,
+  ownerId: string,
+) => {
+  const turf = await prisma.turf.findUnique({ where: { id: turfId } });
+
+  // Deleted turfs (isActive = false) are treated as not found
+  if (!turf || !turf.isActive) {
+    throw new AppError(httpStatus.NOT_FOUND, "Turf not found");
+  }
+
+  // Owners can only update their own turf
+  if (turf.ownerId !== ownerId) {
+    throw new AppError(httpStatus.FORBIDDEN, "This is not your turf");
+  }
+
+  if (!turfImage && Object.keys(payload).length === 0) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Nothing to update");
+  }
+
+  // Use the new value if sent, otherwise the saved one
+  const openHour = payload.openHour ?? turf.openHour;
+  const closeHour = payload.closeHour ?? turf.closeHour;
+
+  if (openHour >= closeHour) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Closing hour must be after opening hour",
+    );
+  }
+
+  let imageUrl: string | undefined;
+
+  if (turfImage) {
+    const uploadResult = await new Promise<UploadApiResponse>(
+      (resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream({ resource_type: "image" }, (err, result) => {
+            if (err || !result) {
+              return reject(
+                new AppError(
+                  httpStatus.INTERNAL_SERVER_ERROR,
+                  "Image upload failed",
+                ),
+              );
+            }
+            resolve(result);
+          })
+          .end(turfImage.buffer);
+      },
+    );
+    imageUrl = uploadResult.secure_url;
+  }
+
+  const { name, city, area, address, description, sportTypes, pricePerHour } =
+    payload;
+
+  // Prisma skips undefined fields, so they keep their old values
+  return prisma.turf.update({
+    where: { id: turfId },
+    data: {
+      name,
+      city,
+      area,
+      address,
+      description,
+      sportTypes,
+      pricePerHour,
+      openHour,
+      closeHour,
+      imageUrl,
+    },
+  });
+};
+
+
+
+//delete
+
+const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
+  const turf = await prisma.turf.findUnique({ where: { id: turfId } });
+
+  if (!turf || !turf.isActive) {
+    throw new AppError(httpStatus.NOT_FOUND, "Turf not found");
+  }
+
+  // Owners can only delete their own turf
+  if (turf.ownerId !== ownerId) {
+    throw new AppError(httpStatus.FORBIDDEN, "This is not your turf");
+  }
+
+  // Today's date in Bangladesh, to match the date-only column
+  const today = new Date(
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
+  );
+
+  // Block delete if there are upcoming bookings
+  const upcomingBooking = await prisma.booking.findFirst({
+    where: {
+      turfId,
+      date: { gte: today },
+      OR: [
+        { status: { in: ["PAID", "APPROVED"] } },
+        { status: "PENDING", expiresAt: { gt: new Date() } }, // payment in progress
+      ],
+    },
+  });
+
+  if (upcomingBooking) {
+    throw new AppError(
+      httpStatus.CONFLICT,
+      "This turf has upcoming bookings, so it cannot be deleted",
+    );
+  }
+
+  // Soft delete: keep the row for booking and payment history
+  await prisma.turf.update({
+    where: { id: turfId },
+    data: { isActive: false },
+  });
+};
+
+
+
+
 
 export const turfServices = {
     createTurfInDb,
-    getAllTurfsFromDb
+    getAllTurfsFromDb,
+    getTurfDetailsFromDb,
+    updateTurfInDb
 }

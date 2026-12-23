@@ -48,7 +48,51 @@ const getAllTurfs = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const getTurfDetails = catchAsync(async (req: Request, res: Response) => {
+    const result = await turfServices.getTurfDetailsFromDb(req.params.turfId as string);
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Turf details retrieved successfully",
+        data: result,
+    });
+});
+
+const updateTurf = catchAsync(async (req: Request, res: Response) => {
+    const turfImageFile = req.file as Express.Multer.File | undefined;
+    const ownerId = req.user?.userId;
+
+    const zodValidationResult = turfValidation.updateTurfSchema.safeParse(
+        JSON.parse(req.body.data),
+    );
+
+    if (!zodValidationResult.success) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            zodValidationResult.error.issues[0].message,
+        );
+    }
+    const payload = zodValidationResult.data;
+
+    const result = await turfServices.updateTurfInDb(
+        turfImageFile,
+        payload,
+        req.params.turfId as string,
+        ownerId as string,
+    );
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Turf updated successfully",
+        data: result,
+    });
+});
+
 export const turfController={
     createTurf,
-    getAllTurfs
+    getAllTurfs,
+    getTurfDetails,
+    updateTurf
 }

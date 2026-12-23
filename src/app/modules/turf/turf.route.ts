@@ -9,4 +9,8 @@ const router = Router();
 router.post( "/",auth(Role.OWNER), upload.single("image"),turfController.createTurf, 
 );
 
+router.get("/",turfController.getAllTurfs)
+
+router.patch("/:id",auth(Role.OWNER),  upload.single("image"),turfController.updateTurf,
+);
 export const turfRoutes = router;
