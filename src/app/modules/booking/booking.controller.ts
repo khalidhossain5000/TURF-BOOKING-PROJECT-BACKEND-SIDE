@@ -38,6 +38,38 @@ const getMyBookings = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getOwnerBookings = catchAsync(async (req: Request, res: Response) => {
+  const result = await bookingServices.getOwnerBookingsFromDb(
+    req.user!.userId,
+    {
+      page: req.query.page as string,
+      limit: req.query.limit as string,
+    },
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Owner bookings retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
 
 
-export const bookingController = { createBooking  , getMyBookings};
+
+const completeBooking = catchAsync(async (req: Request, res: Response) => {
+  const result = await bookingServices.completeBookingInDb(
+    req.params.bookingId as string,
+    req.user!.userId,
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Booking marked as completed successfully",
+    data: result,
+  });
+});
+
+export const bookingController = {completeBooking, createBooking ,getOwnerBookings , getMyBookings};

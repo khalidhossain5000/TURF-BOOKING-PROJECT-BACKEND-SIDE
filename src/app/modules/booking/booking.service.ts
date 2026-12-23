@@ -149,7 +149,96 @@ const getMyBookingsFromDb = async (
 
 
 
+const getOwnerBookingsFromDb = async (
+  ownerId: string,
+  query: { page?: string; limit?: string },
+) => {
+  const limit = query.limit ? Number(query.limit) : 10;
+  const page = query.page ? Number(query.page) : 1;
+  const skip = (page - 1) * limit;
 
+  // Get owner's bookings
+  const allBookings = await prisma.booking.findMany({
+    where: {
+      turf: {
+        ownerId,
+      },
+    },
+    take: limit,
+    skip,
+    orderBy: {
+      createdAt: "desc",
+    },
+    include: {
+      turf: true,
+      player: {
+        omit: {
+          password: true,
+        },
+      },
+    },
+  });
 
+  // Count total bookings
+  const totalBookings = await prisma.booking.count({
+    where: {
+      turf: {
+        ownerId,
+      },
+    },
+  });
 
-export const bookingServices = { createBookingInDb,getMyBookingsFromDb };
+  return {
+    data: allBookings,
+    meta: {
+      page,
+      limit,
+      total: totalBookings,
+      totalPages: Math.ceil(totalBookings / limit),
+    },
+  };
+};
+
+const completeBookingInDb = async (
+  bookingId: string,
+  ownerId: string,
+) => {
+  // 1. Find the booking and verify ownership
+  const booking = await prisma.booking.findFirst({
+    where: {
+      id: bookingId,
+      turf: {
+        ownerId,
+      },
+    },
+  });
+
+  if (!booking) {
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      "Booking not found",
+    );
+  }
+
+  // 2. Only CONFIRMED bookings can be completed
+  if (booking.status !== "CONFIRMED") {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Only confirmed bookings can be completed",
+    );
+  }
+
+  // 3. Update booking status
+  const result = await prisma.booking.update({
+    where: {
+      id: bookingId,
+    },
+    data: {
+      status: "COMPLETED",
+    },
+  });
+
+  return result;
+};
+
+export const bookingServices = { createBookingInDb,getMyBookingsFromDb,getOwnerBookingsFromDb,completeBookingInDb };
