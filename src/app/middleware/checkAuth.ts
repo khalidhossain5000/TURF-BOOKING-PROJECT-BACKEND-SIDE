@@ -38,7 +38,7 @@ export const auth = (...requiredRoles: Role[]) => {
 				"You are not logged in. Please log in to access this resource.",
 			);
 		}
-		console.log('AUTH MIDDLEWARE IS HITTED OVER HERE')
+		// console.log('AUTH MIDDLEWARE IS HITTED OVER HERE')
 
 		const verifiedToken = jwtUtils.verifyToken(token, config.jwt_access_secret);
 

@@ -4,13 +4,22 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { turfServices } from "./turf.service";
 import { AppError } from "../../utils/AppError";
+import { turfValidation } from "./turf.validation";
 
 
 const createTurf=catchAsync(async(req:Request,res:Response)=>{
     const turfImageFile=req.file as Express.Multer.File | undefined
-    const payload=req.body
+
     const ownerId=req.user?.userId
 
+        const zodValidationResult = turfValidation.createTurfSchema.safeParse(JSON.parse(req.body.data))
+
+    if (!zodValidationResult.success) {
+        throw new AppError(httpStatus.BAD_REQUEST, zodValidationResult.error.issues[0].message);
+    }
+    const payload=zodValidationResult.data
+
+console.log(payload,"payload is here all rew")
     if(!turfImageFile) throw new AppError(httpStatus.BAD_REQUEST, "Turf image is required  add a image")
 
     const result=await turfServices.createTurfInDb(turfImageFile,payload,ownerId as string)
