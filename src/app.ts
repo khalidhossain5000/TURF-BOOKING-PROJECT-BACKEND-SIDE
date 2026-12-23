@@ -4,7 +4,7 @@ import cookieParser from "cookie-parser"
 import bookingRouter from "./app/modules/booking/booking.router"
 import paymentRouter from "./app/modules/payment/payment.router"
 import turfRouter from "./app/modules/turf/turf.router"
-import userRouter from "./app/modules/user/user.router"
+import authRouter from "./app/modules/auth/auth.router"
 import { notFound } from "./app/middleware/notFound"
 
 
@@ -26,7 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/v1/bookings", bookingRouter);
 app.use("/api/v1/payments", paymentRouter);
 app.use("/api/v1/turfs", turfRouter);
-app.use("/api/v1/users", userRouter);
+app.use("/api/v1/auth", authRouter);
 
 
 
