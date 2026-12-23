@@ -4,6 +4,7 @@ import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status"
 import { authServices } from "./auth.service";
 import config from "../../config";
+import { AppError } from "../../utils/AppError";
 
 const registerUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
     const payload = req.body
@@ -73,7 +74,41 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+//refresh token to get new accesstoken
 
+const refreshToken = catchAsync(async (req: Request, res: Response) => {
+  if (!req.cookies.refreshToken) {
+    throw new AppError(httpStatus.UNAUTHORIZED, "Refresh token is missing");
+  }
+  const result = await authServices.refreshToken(req.cookies.refreshToken);
+  const { accessToken, refreshToken: newRefreshToken } = result;
+
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: config.node_env==="development" ? false : true ,
+    sameSite:config.node_env==="development" ? "lax" : "none",
+
+    maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
+   
+  });
+  res.cookie("refreshToken", newRefreshToken, {
+    httpOnly: true,
+    secure: config.node_env==="development" ? false : true ,
+    sameSite:config.node_env==="development" ? "lax" : "none",
+
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "New tokens generated successfully",
+    data: {
+      accessToken,
+      refreshToken: newRefreshToken,
+    },
+  });
+});
 
 export const authController = {
     registerUser,
