@@ -3,21 +3,40 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status"
 import { authServices } from "./auth.service";
-const registerUser=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
-    const payload=req.body
+import config from "../../config";
 
-    const result=await authServices.registerUserInDb(payload)
+const registerUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+    const payload = req.body
 
-    sendResponse(res,{
-        success:true,
-        statusCode:httpStatus.CREATED,
-        message:"User registration is successfull",
-        data:result
+    const result = await authServices.registerUserInDb(payload)
+
+
+    const { accessToken, refreshToken, createdUser } = result;
+    //cookie set
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: config.node_env === "development" ? false : true,
+        sameSite: config.node_env === "development" ? "lax" : "none",
+        maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
+    });
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: config.node_env === "development" ? false : true,
+        sameSite: config.node_env === "development" ? "lax" : "none",
+
+        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    });
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpStatus.CREATED,
+        message: "User registration is successfull",
+        data: result
 
     })
 })
 
 
-export const authController={
+export const authController = {
     registerUser
 }
