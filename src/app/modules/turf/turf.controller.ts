@@ -109,49 +109,24 @@ const deleteTurf = catchAsync(async (req: Request, res: Response) => {
 
 
 
-const getTurfAvailability = catchAsync(
+const getTurfSlots = catchAsync(
   async (req: Request, res: Response) => {
-    const { turfId } = req.params;
-    const { date } = req.query;
+      // Which turf? Comes from the URL: /turfs/:id/slots
+  const turfId = req.params.id as string;
 
-    // Validate date
-    if (!date || typeof date !== "string") {
-      throw new AppError(
-        httpStatus.BAD_REQUEST,
-        "A valid date is required",
-      );
-    }
+  // Which day? Comes from the query: ?date=2026-12-25
+  const date = req.query.date as string;
 
-    // Validate date format
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      throw new AppError(
-        httpStatus.BAD_REQUEST,
-        "Date must be in YYYY-MM-DD format",
-      );
-    }
+  // The service does the actual work
+  const result = await turfServices.getTurfSlotsFromDb(turfId, date);
 
-    // Validate actual calendar date
-    const parsedDate = new Date(`${date}T00:00:00.000Z`);
-
-    if (parsedDate.toISOString().slice(0, 10) !== date) {
-      throw new AppError(
-        httpStatus.BAD_REQUEST,
-        "Invalid calendar date",
-      );
-    }
-
-    const result = await turfServices.getTurfAvailabilityFromDb(
-      turfId as string,
-      date,
-    );
-
-    sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: "Turf availability retrieved successfully",
-      data: result,
-    });
-  },
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Slots retrieved successfully",
+    data: result,
+  });
+}
 );
 
 
@@ -161,6 +136,7 @@ export const turfController={
     getAllTurfs,
     getTurfDetails,
     updateTurf,
-    deleteTurf,
-    getTurfAvailability
+    getTurfSlots,
+    deleteTurf
+    
 }

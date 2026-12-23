@@ -762,7 +762,7 @@ export const BookingScalarFieldEnum = {
   date: 'date',
   startHour: 'startHour',
   amount: 'amount',
-  duration: 'duration',
+  endHour: 'endHour',
   status: 'status',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt',

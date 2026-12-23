@@ -6,6 +6,7 @@ import httpStatus from "http-status"
 import { prisma } from "../../lib/prisma";
 import { IQuery } from "../../interfaces/interfaces";
 import { TurfWhereInput } from "../../../generated/prisma/models";
+import { z } from "zod";
 
 
 const createTurfInDb = async (turfImage: Express.Multer.File, payload: ICreateTurfPayload,ownerId:string) => {
@@ -289,109 +290,58 @@ const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
 };
 
 
-const getTurfAvailabilityFromDb = async (
+const getTurfSlotsFromDb = async (
   turfId: string,
   date: string,
 ) => {
-  //  Find the turf
-  const turf = await prisma.turf.findFirst({
-    where: {
-      id: turfId,
-      isActive: true,
-    },
-    select: {
-      id: true,
-      name: true,
-      openHour: true,
-      closeHour: true,
-      pricePerHour: true,
-    },
-  });
-
-  if (!turf) {
-    throw new AppError(
-      httpStatus.NOT_FOUND,
-      "Turf not found",
-    );
+  
+    //  check the date format (YYYY-MM-DD)
+  if (!z.iso.date().safeParse(date).success) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Date must be like YYYY-MM-DD");
   }
 
-  //  Convert date string into Date object
-  const selectedDate = new Date(`${date}T00:00:00.000Z`);
 
-  //  Find existing bookings for this turf and date
-  const now = new Date();
+   // find the turf
+  const turf = await prisma.turf.findUnique({ where: { id: turfId } });
 
-  const existingBookings = await prisma.booking.findMany({
+  if (!turf || !turf.isActive) {
+    throw new AppError(httpStatus.NOT_FOUND, "Turf not found");
+  }
+
+// get the bookings that occupy time on this day
+  const bookings = await prisma.booking.findMany({
     where: {
-      turfId: turfId,
-      date: selectedDate,
+      turfId,
+      date: new Date(date),
       OR: [
-        {
-          status: {
-            in: ["PAID", "APPROVED"],
-          },
-        },
-        {
-          status: "PENDING",
-          expiresAt: {
-            gt: now,
-          },
-        },
+        { status: { in: ["PAID", "APPROVED", "COMPLETED"] } },
+        { status: "PENDING", expiresAt: { gt: new Date() } }, // not expired yet
       ],
     },
-    select: {
-      startHour: true,
-      duration: true,
-    },
   });
-
-  // S Generate hourly slots
+  // make one slot for every hour the turf is open
   const slots = [];
 
   for (let hour = turf.openHour; hour < turf.closeHour; hour++) {
-    const slotStart = hour;
-    const slotEnd = hour + 1;
+    const isBooked = bookings.some(
+      (booking) => hour >= booking.startHour && hour < booking.endHour,
+    );
 
-    //  Check whether this slot overlaps with an existing booking
-    const isBooked = existingBookings.some((booking) => {
-      const bookingStart = booking.startHour;
-      const bookingEnd = booking.startHour + booking.duration;
-
-      return (
-        bookingStart < slotEnd &&
-        bookingEnd > slotStart
-      );
-    });
+    // Bangladesh time is 
+    const slotStart = new Date(
+      `${date}T${String(hour).padStart(2, "0")}:00:00+06:00`,
+    );
+    const isPast = slotStart <= new Date();
 
     slots.push({
-      startHour: slotStart,
-      endHour: slotEnd,
-      available: !isBooked,
+      startHour: hour,
+      endHour: hour + 1,
+      price: turf.pricePerHour,
+      isAvailable: !isBooked && !isPast,
     });
   }
 
-  // Calculate slot counts
-  const totalSlots = slots.length;
-
-  const availableSlots = slots.filter(
-    (slot) => slot.available,
-  ).length;
-
-  const bookedSlots = totalSlots - availableSlots;
-
-  //  Return availability information
-  return {
-    turfId: turf.id,
-    turfName: turf.name,
-    date,
-    openHour: turf.openHour,
-    closeHour: turf.closeHour,
-    pricePerHour: turf.pricePerHour,
-    totalSlots,
-    availableSlots,
-    bookedSlots,
-    slots,
-  };
+  return slots;
 };
 
 
@@ -400,6 +350,6 @@ export const turfServices = {
     getAllTurfsFromDb,
     getTurfDetailsFromDb,
     updateTurfInDb,
-    getTurfAvailabilityFromDb,
+    getTurfSlotsFromDb,
     deleteTurfFromDb
 }
