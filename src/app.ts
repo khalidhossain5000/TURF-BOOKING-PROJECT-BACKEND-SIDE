@@ -5,6 +5,7 @@ import bookingRouter from "./app/modules/booking/booking.router"
 import paymentRouter from "./app/modules/payment/payment.router"
 import turfRouter from "./app/modules/turf/turf.router"
 import userRouter from "./app/modules/user/user.router"
+import { notFound } from "./app/middleware/notFound"
 
 
 const app:Application=express()
@@ -35,6 +36,7 @@ app.get("/", (req, res) => {
 });
 
 
+app.use(notFound);
 
 
 export default app
