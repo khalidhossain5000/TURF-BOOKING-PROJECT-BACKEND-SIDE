@@ -1,0 +1,21 @@
+model User {
+    id String @id @default(uuid())
+    name String 
+    email String @unique
+    googleId String? @unique
+    password String?
+
+    authProvider AuthProvider @default(CREDENTIALS)
+    role Role @default(PLAYER)
+    status UserStatus @default(ACTIVE)
+
+    //relation fileds are here foreign key
+    turfs Turf[]
+    bookings Booking[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    
+   @@map("Users")
+}

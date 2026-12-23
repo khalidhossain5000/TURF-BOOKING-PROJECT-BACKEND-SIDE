@@ -1,0 +1,28 @@
+model Turf {
+  id           String      @id @default(uuid())
+  ownerId      String
+  owner        User        @relation(fields: [ownerId], references: [id])
+
+  name         String
+  description  String?
+  city         String
+  area         String
+  address      String
+  sportTypes   SportType[]
+  imageUrl     String?
+
+  pricePerHour Int
+  openHour     Int
+  closeHour    Int
+  isActive     Boolean     @default(true)
+
+  //foreign key
+  bookings Booking[]
+
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([ownerId])
+  @@index([city, area])
+  @@map("turfs")
+}

@@ -1,0 +1,26 @@
+model Booking {
+  id        String        @id @default(uuid())
+
+  playerId  String
+  player    User          @relation(fields: [playerId], references: [id])
+
+  turfId    String
+  turf      Turf          @relation(fields: [turfId], references: [id])
+
+  payments Payment[]
+
+
+  date      DateTime      @db.Date
+  startHour Int
+  amount    Int
+
+  status    BookingStatus @default(PENDING)
+  expiresAt DateTime
+
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([playerId])
+  @@index([turfId, date])
+  @@map("bookings")
+}

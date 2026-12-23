@@ -1,0 +1,19 @@
+model Payment {
+  id            String        @id @default(uuid())
+
+  bookingId     String
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+
+  transactionId String        @unique
+  
+  valId         String?
+  amount        Int
+  status        PaymentStatus @default(INITIATED)
+  paidAt        DateTime?
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([bookingId])
+  @@map("payments")
+}

@@ -1,0 +1,40 @@
+enum Role {
+  PLAYER
+  OWNER
+  ADMIN
+}
+
+
+
+enum AuthProvider {
+  GOOGLE
+  CREDENTIALS
+}
+
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+enum SportType {
+  FOOTBALL
+  CRICKET
+  BADMINTON
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
+
+
+enum PaymentStatus {
+  INITIATED
+  SUCCESS
+  FAILED
+  CANCELLED
+}
