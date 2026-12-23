@@ -37,6 +37,45 @@ const registerUser = catchAsync(async (req: Request, res: Response, next: NextFu
 })
 
 
+
+
+const loginUser = catchAsync(async (req: Request, res: Response) => {
+
+
+
+  const payload = req.body;
+
+  const { accessToken, refreshToken } = await authServices.loginUserFromDb(payload);
+
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: config.node_env==="development" ? false : true ,
+    sameSite:config.node_env==="development" ? "lax" : "none",
+    maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
+   
+  });
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: config.node_env==="development" ? false : true ,
+    sameSite:config.node_env==="development" ? "lax" : "none",
+
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "User Login successfull",
+    data: {
+      accessToken,
+      refreshToken,
+    },
+  });
+});
+
+
+
 export const authController = {
-    registerUser
+    registerUser,
+    loginUser
 }

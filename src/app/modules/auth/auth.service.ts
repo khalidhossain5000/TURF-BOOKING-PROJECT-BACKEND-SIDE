@@ -1,4 +1,4 @@
-import { IRegisterPayload } from "./auth.interface"
+import { ILoginPayload, IRegisterPayload } from "./auth.interface"
 import httpStatus from "http-status";
 import bcrypt from "bcryptjs";
 import { prisma } from "../../lib/prisma";
@@ -65,8 +65,59 @@ const registerUserInDb=async(payload:IRegisterPayload)=>{
 
 }
 
+const loginUserFromDb = async (payload: ILoginPayload) => {
+  // Find the user by email 
+  const user = await prisma.user.findUnique({
+    where: { email: payload.email },
+  });
 
+  // No user, or no password 
+  if (!user || !user.password) {
+    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
+  }
+
+  // Compare the plain password with the hashed password
+  const isMatched = await bcrypt.compare(payload.password, user.password);
+
+  if (!isMatched) {
+    // Same message as above, so nobody can guess which emails exist
+    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
+  }
+
+  // Blocked users are not allowed to log in
+  if (user.status === "BANNED") {
+    throw new AppError(httpStatus.FORBIDDEN, "Your account is Banned");
+  }
+
+  const jwtPayload = {
+		userId: user.id,
+		name: user.name,
+		email: user.email,
+		role: user.role
+	}
+
+
+	const accessToken = jwtUtils.createToken(
+		jwtPayload,
+		config.jwt_access_secret,
+		config.jwt_access_expires_in as SignOptions,
+	);
+
+	const refreshToken = jwtUtils.createToken(
+		jwtPayload,
+		config.jwt_refresh_secret,
+		config.jwt_refresh_expires_in as SignOptions,
+	);
+
+
+	return {
+		accessToken,
+		refreshToken
+	}
+
+};
 
 export const authServices = {
-    registerUserInDb
+    registerUserInDb,
+    loginUserFromDb
 }
