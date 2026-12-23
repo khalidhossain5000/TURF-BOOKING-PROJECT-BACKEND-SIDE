@@ -11,4 +11,6 @@ router.post("/register",validateRequest(authValidation.registerSchema),authContr
 
 router.post("/login",validateRequest(authValidation.loginSchema),authController.loginUser)
 
+router.post("/google-login",authController.googleLoginUser)
+
 export const authRoutes=router

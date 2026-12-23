@@ -1,6 +1,6 @@
 import type { Role } from "../../../generated/prisma/enums";
 
-export interface IUser {
+export interface IRegisterPayload {
   name: string;
   email: string;
   password: string;
@@ -10,4 +10,10 @@ export interface IUser {
 export interface ILoginPayload {
   email: string;
   password: string;
+}
+
+
+export interface IGoogleLoginPayload {
+	idToken: string;
+    role?:Role
 }

@@ -110,7 +110,48 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
+
+
+const googleLoginUser = catchAsync(async (req: Request, res: Response) => {
+  const payload = req.body;
+  const result = await authServices.googleLogin(payload);
+
+  const { accessToken, refreshToken } = result;
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: config.node_env==="development" ? false : true ,
+    sameSite:config.node_env==="development" ? "lax" : "none",
+    maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
+  });
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: config.node_env==="development" ? false : true ,
+       sameSite:config.node_env==="development" ? "lax" : "none",
+
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Google Login successfull",
+    data: {
+      accessToken,
+      refreshToken,
+    },
+  });
+});
+
+
+
+
+
+
+
 export const authController = {
     registerUser,
-    loginUser
+    loginUser,
+    googleLoginUser
 }
