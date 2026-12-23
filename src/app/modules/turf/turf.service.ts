@@ -257,7 +257,7 @@ const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
     throw new AppError(httpStatus.FORBIDDEN, "This is not your turf");
   }
 
-  // Today's date in Bangladesh, to match the date-only column
+  // Today date, to match the date only column
   const today = new Date(
     new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
   );
@@ -281,7 +281,7 @@ const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
     );
   }
 
-  // Soft delete: keep the row for booking and payment history
+  // Soft delete keep the row for booking and payment history
   await prisma.turf.update({
     where: { id: turfId },
     data: { isActive: false },
