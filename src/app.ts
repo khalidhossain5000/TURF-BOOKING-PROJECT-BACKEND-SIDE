@@ -1,11 +1,11 @@
 import express, { Application } from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
-import { bookingRoutes } from "./app/modules/booking/booking.router"
-import { paymentRoutes } from "./app/modules/payment/payment.router"
-import { turfRoutes } from "./app/modules/turf/turf.router"
+import { bookingRoutes } from "./app/modules/booking/booking.route"
+import { paymentRoutes } from "./app/modules/payment/payment.route"
+import { turfRoutes } from "./app/modules/turf/turf.route"
 import { notFound } from "./app/middleware/notFound"
-import { authRoutes } from "./app/modules/auth/auth.router"
+import { authRoutes } from "./app/modules/auth/auth.route"
 
 
 const app:Application=express()

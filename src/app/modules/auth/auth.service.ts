@@ -1,4 +1,4 @@
-import { IGoogleLoginPayload, ILoginPayload, IRegisterPayload } from "./auth.interface"
+import { IGoogleLoginPayload, ILoginPayload, IRegisterPayload, IRequestUser } from "./auth.interface"
 import httpStatus from "http-status";
 import bcrypt from "bcryptjs";
 import { prisma } from "../../lib/prisma";
@@ -169,6 +169,19 @@ const refreshToken = async (token: string) => {
 		accessToken,
 		refreshToken,
 	};
+};
+
+const getMe = async (userInfo: IRequestUser) => {
+	const user = await prisma.user.findUnique({
+		where: { id: userInfo.userId },
+		omit: { password: true },
+	});
+
+	if (!user || user.status !== UserStatus.ACTIVE) {
+		throw new AppError(httpStatus.UNAUTHORIZED, "User is banned or not found");
+	}
+
+	return user;
 };
 
 
@@ -353,5 +366,6 @@ export const authServices = {
     registerUserInDb,
     loginUserFromDb,
     refreshToken,
-    googleLogin
+    googleLogin,
+    getMe
 }

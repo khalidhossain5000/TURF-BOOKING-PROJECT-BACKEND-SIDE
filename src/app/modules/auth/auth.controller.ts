@@ -5,36 +5,37 @@ import httpStatus from "http-status"
 import { authServices } from "./auth.service";
 import config from "../../config";
 import { AppError } from "../../utils/AppError";
+import { IRequestUser } from "./auth.interface";
 
 const registerUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-    const payload = req.body
+  const payload = req.body
 
-    const result = await authServices.registerUserInDb(payload)
+  const result = await authServices.registerUserInDb(payload)
 
 
-    const { accessToken, refreshToken, createdUser } = result;
-    //cookie set
-    res.cookie("accessToken", accessToken, {
-        httpOnly: true,
-        secure: config.node_env === "development" ? false : true,
-        sameSite: config.node_env === "development" ? "lax" : "none",
-        maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
-    });
-    res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: config.node_env === "development" ? false : true,
-        sameSite: config.node_env === "development" ? "lax" : "none",
+  const { accessToken, refreshToken, createdUser } = result;
+  //cookie set
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
+    maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
+  });
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
 
-        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-    });
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+  });
 
-    sendResponse(res, {
-        success: true,
-        statusCode: httpStatus.CREATED,
-        message: "User registration is successfull",
-        data: result
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: "User registration is successfull",
+    data: result
 
-    })
+  })
 })
 
 
@@ -50,15 +51,15 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
-    secure: config.node_env==="development" ? false : true ,
-    sameSite:config.node_env==="development" ? "lax" : "none",
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
     maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
-   
+
   });
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: config.node_env==="development" ? false : true ,
-    sameSite:config.node_env==="development" ? "lax" : "none",
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
 
     maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
   });
@@ -85,16 +86,16 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
-    secure: config.node_env==="development" ? false : true ,
-    sameSite:config.node_env==="development" ? "lax" : "none",
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
 
     maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
-   
+
   });
   res.cookie("refreshToken", newRefreshToken, {
     httpOnly: true,
-    secure: config.node_env==="development" ? false : true ,
-    sameSite:config.node_env==="development" ? "lax" : "none",
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
 
     maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
   });
@@ -110,6 +111,29 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getMe = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user as unknown as IRequestUser;
+
+
+console.log(req.user,"here we go req user is here",req)
+
+  if (!user) {
+    throw new AppError(
+      httpStatus.UNAUTHORIZED,
+      "User information is missing in the request"
+    );
+  }
+
+  const result = await authServices.getMe(user);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User fetched successfully",
+    data: result,
+  });
+});
+
 
 
 
@@ -121,14 +145,14 @@ const googleLoginUser = catchAsync(async (req: Request, res: Response) => {
   const { accessToken, refreshToken } = result;
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
-    secure: config.node_env==="development" ? false : true ,
-    sameSite:config.node_env==="development" ? "lax" : "none",
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
     maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
   });
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: config.node_env==="development" ? false : true ,
-       sameSite:config.node_env==="development" ? "lax" : "none",
+    secure: config.node_env === "development" ? false : true,
+    sameSite: config.node_env === "development" ? "lax" : "none",
 
     maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
   });
@@ -145,13 +169,25 @@ const googleLoginUser = catchAsync(async (req: Request, res: Response) => {
 });
 
 
-
+const logout = catchAsync(async (req: Request, res: Response) => {
+  res.clearCookie("accessToken")
+  res.clearCookie("refreshToken")
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Log out sucessfull",
+    data: null
+  })
+})
 
 
 
 
 export const authController = {
-    registerUser,
-    loginUser,
-    googleLoginUser
+  registerUser,
+  loginUser,
+  googleLoginUser,
+  refreshToken,
+  getMe,
+  logout
 }
