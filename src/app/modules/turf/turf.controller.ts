@@ -19,7 +19,7 @@ const createTurf=catchAsync(async(req:Request,res:Response)=>{
     }
     const payload=zodValidationResult.data
 
-console.log(payload,"payload is here all rew")
+
     if(!turfImageFile) throw new AppError(httpStatus.BAD_REQUEST, "Turf image is required  add a image")
 
     const result=await turfServices.createTurfInDb(turfImageFile,payload,ownerId as string)
@@ -34,8 +34,21 @@ console.log(payload,"payload is here all rew")
 })
 
 
+//get all turf with search filter
+const getAllTurfs = catchAsync(async (req: Request, res: Response) => {
 
+
+    const { data, meta } = await turfServices.getAllTurfsFromDb(req.query)
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "All Turfs are Retrieved Successfully",
+        data: data,
+        meta: meta,
+    });
+});
 
 export const turfController={
-    createTurf
+    createTurf,
+    getAllTurfs
 }
