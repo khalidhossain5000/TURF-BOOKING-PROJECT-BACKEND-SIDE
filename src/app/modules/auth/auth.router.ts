@@ -7,7 +7,7 @@ const router = Router();
 
 //register user
 
-router.post("/",validateRequest(authValidation.registerSchema),authController.registerUser)
+router.post("/register",validateRequest(authValidation.registerSchema),authController.registerUser)
 
 
 

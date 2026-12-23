@@ -20,7 +20,7 @@ const registerUserInDb=async(payload:IRegisterPayload)=>{
 
     //hash password
 
-	const hashedPassword = await bcrypt.hash(password, config.bcrypt_salt_rounds as string);
+	const hashedPassword = await bcrypt.hash(password, 10);
 
     //create user in db
 

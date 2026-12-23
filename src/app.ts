@@ -32,7 +32,7 @@ app.use("/api/v1/auth", authRoutes);
 
 //default get api
 app.get("/", (req, res) => {
-    res.send("Hello, This is movie mania bd server");
+    res.send("Welcome to Turf Project Server");
 });
 
 
