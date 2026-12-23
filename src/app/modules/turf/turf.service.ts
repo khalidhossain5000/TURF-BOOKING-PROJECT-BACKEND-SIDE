@@ -296,5 +296,6 @@ export const turfServices = {
     createTurfInDb,
     getAllTurfsFromDb,
     getTurfDetailsFromDb,
-    updateTurfInDb
+    updateTurfInDb,
+    deleteTurfFromDb
 }

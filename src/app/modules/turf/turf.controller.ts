@@ -90,9 +90,26 @@ const updateTurf = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const deleteTurf = catchAsync(async (req: Request, res: Response) => {
+    const ownerId = req.user?.userId;
+
+    await turfServices.deleteTurfFromDb(
+        req.params.id as string,
+        ownerId as string,
+    );
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Turf deleted successfully",
+        data: null,
+    });
+});
+
 export const turfController={
     createTurf,
     getAllTurfs,
     getTurfDetails,
-    updateTurf
+    updateTurf,
+    deleteTurf
 }

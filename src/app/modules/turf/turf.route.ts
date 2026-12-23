@@ -13,4 +13,7 @@ router.get("/",turfController.getAllTurfs)
 
 router.patch("/:id",auth(Role.OWNER),  upload.single("image"),turfController.updateTurf,
 );
+
+router.delete("/:id", auth(Role.OWNER), turfController.deleteTurf);
+
 export const turfRoutes = router;
