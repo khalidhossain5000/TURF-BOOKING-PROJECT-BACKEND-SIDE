@@ -106,10 +106,61 @@ const deleteTurf = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+
+
+
+const getTurfAvailability = catchAsync(
+  async (req: Request, res: Response) => {
+    const { turfId } = req.params;
+    const { date } = req.query;
+
+    // Validate date
+    if (!date || typeof date !== "string") {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "A valid date is required",
+      );
+    }
+
+    // Validate date format
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Date must be in YYYY-MM-DD format",
+      );
+    }
+
+    // Validate actual calendar date
+    const parsedDate = new Date(`${date}T00:00:00.000Z`);
+
+    if (parsedDate.toISOString().slice(0, 10) !== date) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Invalid calendar date",
+      );
+    }
+
+    const result = await turfServices.getTurfAvailabilityFromDb(
+      turfId as string,
+      date,
+    );
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Turf availability retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+
+
 export const turfController={
     createTurf,
     getAllTurfs,
     getTurfDetails,
     updateTurf,
-    deleteTurf
+    deleteTurf,
+    getTurfAvailability
 }

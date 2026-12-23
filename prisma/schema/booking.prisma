@@ -13,7 +13,8 @@ model Booking {
   date      DateTime      @db.Date
   startHour Int
   amount    Int
-
+  duration  Int
+  
   status    BookingStatus @default(PENDING)
   expiresAt DateTime
 

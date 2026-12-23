@@ -289,7 +289,110 @@ const deleteTurfFromDb = async (turfId: string, ownerId: string) => {
 };
 
 
+const getTurfAvailabilityFromDb = async (
+  turfId: string,
+  date: string,
+) => {
+  //  Find the turf
+  const turf = await prisma.turf.findFirst({
+    where: {
+      id: turfId,
+      isActive: true,
+    },
+    select: {
+      id: true,
+      name: true,
+      openHour: true,
+      closeHour: true,
+      pricePerHour: true,
+    },
+  });
 
+  if (!turf) {
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      "Turf not found",
+    );
+  }
+
+  //  Convert date string into Date object
+  const selectedDate = new Date(`${date}T00:00:00.000Z`);
+
+  //  Find existing bookings for this turf and date
+  const now = new Date();
+
+  const existingBookings = await prisma.booking.findMany({
+    where: {
+      turfId: turfId,
+      date: selectedDate,
+      OR: [
+        {
+          status: {
+            in: ["PAID", "APPROVED"],
+          },
+        },
+        {
+          status: "PENDING",
+          expiresAt: {
+            gt: now,
+          },
+        },
+      ],
+    },
+    select: {
+      startHour: true,
+      duration: true,
+    },
+  });
+
+  // S Generate hourly slots
+  const slots = [];
+
+  for (let hour = turf.openHour; hour < turf.closeHour; hour++) {
+    const slotStart = hour;
+    const slotEnd = hour + 1;
+
+    //  Check whether this slot overlaps with an existing booking
+    const isBooked = existingBookings.some((booking) => {
+      const bookingStart = booking.startHour;
+      const bookingEnd = booking.startHour + booking.duration;
+
+      return (
+        bookingStart < slotEnd &&
+        bookingEnd > slotStart
+      );
+    });
+
+    slots.push({
+      startHour: slotStart,
+      endHour: slotEnd,
+      available: !isBooked,
+    });
+  }
+
+  // Calculate slot counts
+  const totalSlots = slots.length;
+
+  const availableSlots = slots.filter(
+    (slot) => slot.available,
+  ).length;
+
+  const bookedSlots = totalSlots - availableSlots;
+
+  //  Return availability information
+  return {
+    turfId: turf.id,
+    turfName: turf.name,
+    date,
+    openHour: turf.openHour,
+    closeHour: turf.closeHour,
+    pricePerHour: turf.pricePerHour,
+    totalSlots,
+    availableSlots,
+    bookedSlots,
+    slots,
+  };
+};
 
 
 export const turfServices = {
@@ -297,5 +400,6 @@ export const turfServices = {
     getAllTurfsFromDb,
     getTurfDetailsFromDb,
     updateTurfInDb,
+    getTurfAvailabilityFromDb,
     deleteTurfFromDb
 }

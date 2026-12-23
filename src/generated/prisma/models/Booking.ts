@@ -29,11 +29,13 @@ export type AggregateBooking = {
 export type BookingAvgAggregateOutputType = {
   startHour: number | null
   amount: number | null
+  duration: number | null
 }
 
 export type BookingSumAggregateOutputType = {
   startHour: number | null
   amount: number | null
+  duration: number | null
 }
 
 export type BookingMinAggregateOutputType = {
@@ -43,6 +45,7 @@ export type BookingMinAggregateOutputType = {
   date: Date | null
   startHour: number | null
   amount: number | null
+  duration: number | null
   status: $Enums.BookingStatus | null
   expiresAt: Date | null
   createdAt: Date | null
@@ -56,6 +59,7 @@ export type BookingMaxAggregateOutputType = {
   date: Date | null
   startHour: number | null
   amount: number | null
+  duration: number | null
   status: $Enums.BookingStatus | null
   expiresAt: Date | null
   createdAt: Date | null
@@ -69,6 +73,7 @@ export type BookingCountAggregateOutputType = {
   date: number
   startHour: number
   amount: number
+  duration: number
   status: number
   expiresAt: number
   createdAt: number
@@ -80,11 +85,13 @@ export type BookingCountAggregateOutputType = {
 export type BookingAvgAggregateInputType = {
   startHour?: true
   amount?: true
+  duration?: true
 }
 
 export type BookingSumAggregateInputType = {
   startHour?: true
   amount?: true
+  duration?: true
 }
 
 export type BookingMinAggregateInputType = {
@@ -94,6 +101,7 @@ export type BookingMinAggregateInputType = {
   date?: true
   startHour?: true
   amount?: true
+  duration?: true
   status?: true
   expiresAt?: true
   createdAt?: true
@@ -107,6 +115,7 @@ export type BookingMaxAggregateInputType = {
   date?: true
   startHour?: true
   amount?: true
+  duration?: true
   status?: true
   expiresAt?: true
   createdAt?: true
@@ -120,6 +129,7 @@ export type BookingCountAggregateInputType = {
   date?: true
   startHour?: true
   amount?: true
+  duration?: true
   status?: true
   expiresAt?: true
   createdAt?: true
@@ -220,6 +230,7 @@ export type BookingGroupByOutputType = {
   date: Date
   startHour: number
   amount: number
+  duration: number
   status: $Enums.BookingStatus
   expiresAt: Date
   createdAt: Date
@@ -256,6 +267,7 @@ export type BookingWhereInput = {
   date?: Prisma.DateTimeFilter<"Booking"> | Date | string
   startHour?: Prisma.IntFilter<"Booking"> | number
   amount?: Prisma.IntFilter<"Booking"> | number
+  duration?: Prisma.IntFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -272,6 +284,7 @@ export type BookingOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
   status?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -291,6 +304,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"Booking"> | Date | string
   startHour?: Prisma.IntFilter<"Booking"> | number
   amount?: Prisma.IntFilter<"Booking"> | number
+  duration?: Prisma.IntFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -307,6 +321,7 @@ export type BookingOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
   status?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -328,6 +343,7 @@ export type BookingScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   startHour?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   amount?: Prisma.IntWithAggregatesFilter<"Booking"> | number
+  duration?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
@@ -339,6 +355,7 @@ export type BookingCreateInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -355,6 +372,7 @@ export type BookingUncheckedCreateInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -367,6 +385,7 @@ export type BookingUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -383,6 +402,7 @@ export type BookingUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,6 +417,7 @@ export type BookingCreateManyInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -408,6 +429,7 @@ export type BookingUpdateManyMutationInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -421,6 +443,7 @@ export type BookingUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -434,6 +457,7 @@ export type BookingCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
   status?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -443,6 +467,7 @@ export type BookingCountOrderByAggregateInput = {
 export type BookingAvgOrderByAggregateInput = {
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
 }
 
 export type BookingMaxOrderByAggregateInput = {
@@ -452,6 +477,7 @@ export type BookingMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
   status?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -465,6 +491,7 @@ export type BookingMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
   status?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -474,6 +501,7 @@ export type BookingMinOrderByAggregateInput = {
 export type BookingSumOrderByAggregateInput = {
   startHour?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  duration?: Prisma.SortOrder
 }
 
 export type BookingScalarRelationFilter = {
@@ -614,6 +642,7 @@ export type BookingCreateWithoutPaymentsInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -629,6 +658,7 @@ export type BookingUncheckedCreateWithoutPaymentsInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -656,6 +686,7 @@ export type BookingUpdateWithoutPaymentsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -671,6 +702,7 @@ export type BookingUncheckedUpdateWithoutPaymentsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -682,6 +714,7 @@ export type BookingCreateWithoutTurfInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -696,6 +729,7 @@ export type BookingUncheckedCreateWithoutTurfInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -739,6 +773,7 @@ export type BookingScalarWhereInput = {
   date?: Prisma.DateTimeFilter<"Booking"> | Date | string
   startHour?: Prisma.IntFilter<"Booking"> | number
   amount?: Prisma.IntFilter<"Booking"> | number
+  duration?: Prisma.IntFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -750,6 +785,7 @@ export type BookingCreateWithoutPlayerInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -764,6 +800,7 @@ export type BookingUncheckedCreateWithoutPlayerInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -803,6 +840,7 @@ export type BookingCreateManyTurfInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -814,6 +852,7 @@ export type BookingUpdateWithoutTurfInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -828,6 +867,7 @@ export type BookingUncheckedUpdateWithoutTurfInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -841,6 +881,7 @@ export type BookingUncheckedUpdateManyWithoutTurfInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -853,6 +894,7 @@ export type BookingCreateManyPlayerInput = {
   date: Date | string
   startHour: number
   amount: number
+  duration: number
   status?: $Enums.BookingStatus
   expiresAt: Date | string
   createdAt?: Date | string
@@ -864,6 +906,7 @@ export type BookingUpdateWithoutPlayerInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -878,6 +921,7 @@ export type BookingUncheckedUpdateWithoutPlayerInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -891,6 +935,7 @@ export type BookingUncheckedUpdateManyWithoutPlayerInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startHour?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -935,6 +980,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   date?: boolean
   startHour?: boolean
   amount?: boolean
+  duration?: boolean
   status?: boolean
   expiresAt?: boolean
   createdAt?: boolean
@@ -952,6 +998,7 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   date?: boolean
   startHour?: boolean
   amount?: boolean
+  duration?: boolean
   status?: boolean
   expiresAt?: boolean
   createdAt?: boolean
@@ -967,6 +1014,7 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   date?: boolean
   startHour?: boolean
   amount?: boolean
+  duration?: boolean
   status?: boolean
   expiresAt?: boolean
   createdAt?: boolean
@@ -982,13 +1030,14 @@ export type BookingSelectScalar = {
   date?: boolean
   startHour?: boolean
   amount?: boolean
+  duration?: boolean
   status?: boolean
   expiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "playerId" | "turfId" | "date" | "startHour" | "amount" | "status" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "playerId" | "turfId" | "date" | "startHour" | "amount" | "duration" | "status" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   player?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
@@ -1018,6 +1067,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     date: Date
     startHour: number
     amount: number
+    duration: number
     status: $Enums.BookingStatus
     expiresAt: Date
     createdAt: Date
@@ -1454,6 +1504,7 @@ export interface BookingFieldRefs {
   readonly date: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly startHour: Prisma.FieldRef<"Booking", 'Int'>
   readonly amount: Prisma.FieldRef<"Booking", 'Int'>
+  readonly duration: Prisma.FieldRef<"Booking", 'Int'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly expiresAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
