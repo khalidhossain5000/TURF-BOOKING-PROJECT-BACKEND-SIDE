@@ -49,7 +49,7 @@ const getAllTurfs = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getTurfDetails = catchAsync(async (req: Request, res: Response) => {
-    const result = await turfServices.getTurfDetailsFromDb(req.params.turfId as string);
+    const result = await turfServices.getTurfDetailsFromDb(req.params.id as string);
 
     sendResponse(res, {
         statusCode: httpStatus.OK,

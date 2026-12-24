@@ -47,7 +47,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 
   const payload = req.body;
 
-  const { accessToken, refreshToken } = await authServices.loginUserFromDb(payload);
+  const { accessToken, refreshToken ,role} = await authServices.loginUserFromDb(payload);
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
@@ -71,6 +71,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     data: {
       accessToken,
       refreshToken,
+      role
     },
   });
 });
@@ -142,7 +143,7 @@ const googleLoginUser = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body;
   const result = await authServices.googleLogin(payload);
 
-  const { accessToken, refreshToken } = result;
+  const { accessToken, refreshToken,role } = result;
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
     secure: config.node_env === "development" ? false : true,
@@ -164,6 +165,7 @@ const googleLoginUser = catchAsync(async (req: Request, res: Response) => {
     data: {
       accessToken,
       refreshToken,
+      role
     },
   });
 });

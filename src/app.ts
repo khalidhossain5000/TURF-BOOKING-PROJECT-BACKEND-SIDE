@@ -6,6 +6,7 @@ import { paymentRoutes } from "./app/modules/payment/payment.route"
 import { turfRoutes } from "./app/modules/turf/turf.route"
 import { notFound } from "./app/middleware/notFound"
 import { authRoutes } from "./app/modules/auth/auth.route"
+import { globalErrorHandler } from "./app/middleware/globalError"
 
 
 const app:Application=express()
@@ -13,7 +14,7 @@ const app:Application=express()
 //cors setup
 
 app.use(cors({
-    origin:"",
+    origin:"http://localhost:3000",
     credentials:true
 }))
 
@@ -37,6 +38,6 @@ app.get("/", (req, res) => {
 
 
 app.use(notFound);
-
+app.use(globalErrorHandler)
 
 export default app

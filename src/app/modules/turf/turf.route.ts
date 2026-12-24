@@ -10,11 +10,14 @@ router.post( "/",auth(Role.OWNER), upload.single("image"),turfController.createT
 );
 
 router.get("/",turfController.getAllTurfs)
+router.get("/:id",turfController.getTurfDetails)
 
 router.get("/:id/slots", turfController.getTurfSlots);
 
 router.patch("/:id",auth(Role.OWNER),  upload.single("image"),turfController.updateTurf,
 );
+
+
 
 router.delete("/:id", auth(Role.OWNER), turfController.deleteTurf);
 

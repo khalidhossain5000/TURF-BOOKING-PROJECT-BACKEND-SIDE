@@ -115,7 +115,8 @@ const loginUserFromDb = async (payload: ILoginPayload) => {
 
 	return {
 		accessToken,
-		refreshToken
+		refreshToken,
+		role:user?.role
 	}
 
 };
@@ -361,6 +362,7 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 	return {
 		accessToken,
 		refreshToken,
+		role:user?.role
 	};
 };
 
