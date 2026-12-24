@@ -10,44 +10,44 @@ import { TokenPayload } from "google-auth-library";
 import { googleClient } from "../../lib/google-auth";
 import { AuthProvider, Role, UserStatus } from "../../../generated/prisma/enums";
 
-const registerUserInDb=async(payload:IRegisterPayload)=>{
-    const {name,email,password,role}=payload
-    //check if user exist
-    const isUserExists=await prisma.user.findFirst({
-        where:{
-            email
-        }
-    })
-    if (isUserExists) throw new AppError(httpStatus.CONFLICT, "User already exists with this email,Please login");
+const registerUserInDb = async (payload: IRegisterPayload) => {
+	const { name, email, password, role } = payload
+	//check if user exist
+	const isUserExists = await prisma.user.findFirst({
+		where: {
+			email
+		}
+	})
+	if (isUserExists) throw new AppError(httpStatus.CONFLICT, "User already exists with this email,Please login");
 
 
-    //hash password
+	//hash password
 
 	const hashedPassword = await bcrypt.hash(password, 10);
 
-    //create user in db
+	//create user in db
 
-    const createdUser=await prisma.user.create({
-        data:{
-            name,
-            email,
-            password:hashedPassword,
-            role
-        },
-        omit:{
-            password:true
-        }
-    })
+	const createdUser = await prisma.user.create({
+		data: {
+			name,
+			email,
+			password: hashedPassword,
+			role
+		},
+		omit: {
+			password: true
+		}
+	})
 
-    //create jwt payload
-    const jwtPayload={
-        userId:createdUser.id,
-        name:createdUser.name,
-        email:createdUser.email,
-        role:createdUser.role
-    }
+	//create jwt payload
+	const jwtPayload = {
+		userId: createdUser.id,
+		name: createdUser.name,
+		email: createdUser.email,
+		role: createdUser.role
+	}
 
-    const accessToken = jwtUtils.createToken(
+	const accessToken = jwtUtils.createToken(
 		jwtPayload,
 		config.jwt_access_secret,
 		config.jwt_access_expires_in as SignOptions,
@@ -60,39 +60,39 @@ const registerUserInDb=async(payload:IRegisterPayload)=>{
 	);
 
 
-    return {
-        accessToken,
-        refreshToken,
-        createdUser
-    }
+	return {
+		accessToken,
+		refreshToken,
+		createdUser
+	}
 
 }
 
 const loginUserFromDb = async (payload: ILoginPayload) => {
-  // Find the user by email 
-  const user = await prisma.user.findUnique({
-    where: { email: payload.email },
-  });
+	// Find the user by email 
+	const user = await prisma.user.findUnique({
+		where: { email: payload.email },
+	});
 
-  // No user, or no password 
-  if (!user || !user.password) {
-    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
-  }
+	// No user, or no password 
+	if (!user || !user.password) {
+		throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
+	}
 
-  // Compare the plain password with the hashed password
-  const isMatched = await bcrypt.compare(payload.password, user.password);
+	// Compare the plain password with the hashed password
+	const isMatched = await bcrypt.compare(payload.password, user.password);
 
-  if (!isMatched) {
-    // Same message as above, so nobody can guess which emails exist
-    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
-  }
+	if (!isMatched) {
+		// Same message as above, so nobody can guess which emails exist
+		throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
+	}
 
-  // Blocked users are not allowed to log in
-  if (user.status === "BANNED") {
-    throw new AppError(httpStatus.FORBIDDEN, "Your account is Banned");
-  }
+	// Blocked users are not allowed to log in
+	if (user.status === "BANNED") {
+		throw new AppError(httpStatus.FORBIDDEN, "Your account is Banned");
+	}
 
-  const jwtPayload = {
+	const jwtPayload = {
 		userId: user.id,
 		name: user.name,
 		email: user.email,
@@ -194,7 +194,7 @@ const getMe = async (userInfo: IRequestUser) => {
 const googleLogin = async (payload: IGoogleLoginPayload) => {
 	let googleIdTokenPayload: TokenPayload | null | undefined = null;
 
-	// 1. Verify Google ID token
+	// Verify Google ID token
 	try {
 		const ticket = await googleClient.verifyIdToken({
 			idToken: payload.idToken,
@@ -235,14 +235,14 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 	const email = googleIdTokenPayload.email.trim().toLowerCase();
 	const googleId = googleIdTokenPayload.sub;
 
-	// 2. First check existing Google user
+	// First check existing Google user
 	let user = await prisma.user.findUnique({
 		where: {
 			googleId,
 		},
 	});
 
-	// 3. Existing Google user
+	//  Existing Google user now need to checkif he is banned ornot
 	if (user) {
 		if (user.status === UserStatus.BANNED) {
 			throw new AppError(
@@ -254,7 +254,7 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 
 	}
 
-	// 4. If Google user not found, check email
+	//  If Google user not found, check email credential login
 	if (!user) {
 		const existingUser = await prisma.user.findUnique({
 			where: {
@@ -264,7 +264,7 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 
 		// 5. Same email exists as credential user
 		if (existingUser) {
-			
+
 
 			if (existingUser.status === UserStatus.BANNED) {
 				throw new AppError(
@@ -285,10 +285,16 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 		}
 	}
 
-	// 6. Completely new Google user
+	// Completely new Google user
 	if (!user) {
-		
 
+		//direclty trying to create account from loginpage is not allowed
+		if (!payload.role) {
+			throw new AppError(
+				httpStatus.BAD_REQUEST,
+				"Your account is not registered yet,Please create account from register page"
+			);
+		}
 		// Public Google registration should not allow ADMIN login or create
 		if (
 			payload.role !== Role.OWNER &&
@@ -308,7 +314,7 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 					role: payload.role!,
 					googleId,
 					authProvider: AuthProvider.GOOGLE
-					
+
 				},
 
 			});
@@ -363,9 +369,9 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 
 
 export const authServices = {
-    registerUserInDb,
-    loginUserFromDb,
-    refreshToken,
-    googleLogin,
-    getMe
+	registerUserInDb,
+	loginUserFromDb,
+	refreshToken,
+	googleLogin,
+	getMe
 }
