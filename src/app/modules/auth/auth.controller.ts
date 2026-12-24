@@ -134,6 +134,35 @@ const getMe = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllUsers = catchAsync(async (req: Request, res: Response) => {
+  const result = await authServices.getAllUsersFromDb({
+    page: req.query.page as string,
+    limit: req.query.limit as string,
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Users retrieved successfully",
+    data: result.data,
+    meta: result.meta,
+  });
+});
+
+const updateUserStatus = catchAsync(async (req: Request, res: Response) => {
+  const result = await authServices.updateUserStatusInDb(
+    req.params.userId as string,
+    req.body.status,
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: `User ${result.status === "BANNED" ? "banned" : "activated"} successfully`,
+    data: result,
+  });
+});
+
 
 
 
@@ -190,5 +219,7 @@ export const authController = {
   googleLoginUser,
   refreshToken,
   getMe,
-  logout
+  logout,
+  getAllUsers,
+  updateUserStatus
 }

@@ -20,8 +20,13 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+const updateUserStatusSchema = z.object({
+  status: z.enum(["ACTIVE", "BANNED"]),
+});
+
 
 export const authValidation = {
     registerSchema,
-    loginSchema
+    loginSchema,
+    updateUserStatusSchema
 }

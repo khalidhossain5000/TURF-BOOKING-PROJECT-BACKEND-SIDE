@@ -22,4 +22,13 @@ router.get("/me",auth(Role.ADMIN,Role.OWNER,Role.PLAYER),authController.getMe)
 
 router.post("/logout",authController.logout)
 
+router.get("/users", auth(Role.ADMIN), authController.getAllUsers)
+
+router.patch(
+  "/users/:userId/status",
+  auth(Role.ADMIN),
+  validateRequest(authValidation.updateUserStatusSchema),
+  authController.updateUserStatus,
+)
+
 export const authRoutes=router
