@@ -8,6 +8,7 @@ import { notFound } from "./app/middleware/notFound"
 import { authRoutes } from "./app/modules/auth/auth.route"
 import { globalErrorHandler } from "./app/middleware/globalError"
 import { analyticsRoutes } from "./app/modules/analytics/analytics.route"
+import config from "./app/config"
 
 
 const app:Application=express()
@@ -15,7 +16,7 @@ const app:Application=express()
 //cors setup
 
 app.use(cors({
-    origin:"http://localhost:3000",
+    origin: config.cors_url,
     credentials:true
 }))
 
