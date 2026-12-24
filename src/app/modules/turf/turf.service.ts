@@ -145,6 +145,36 @@ const getAllTurfsFromDb = async (query: IQuery) => {
 
 }
 
+const getMyTurfsFromDb = async (
+  ownerId: string,
+  options: { page?: string; limit?: string },
+) => {
+  const page = Math.max(1, Number(options.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(options.limit) || 10));
+  const skip = (page - 1) * limit;
+  const where = { ownerId, isActive: true };
+
+  const [data, total] = await Promise.all([
+    prisma.turf.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+    }),
+    prisma.turf.count({ where }),
+  ]);
+
+  return {
+    data,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
 const getTurfDetailsFromDb = async (turfId: string) => {
     const turf = await prisma.turf.findUnique({
         where: { id: turfId },
@@ -380,6 +410,7 @@ const getTurfSlotsFromDb = async (
 export const turfServices = {
     createTurfInDb,
     getAllTurfsFromDb,
+    getMyTurfsFromDb,
     getTurfDetailsFromDb,
     updateTurfInDb,
     getTurfSlotsFromDb,

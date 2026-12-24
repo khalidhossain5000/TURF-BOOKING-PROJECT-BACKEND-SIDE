@@ -116,9 +116,9 @@ const createPaymentInDb = async (
     currency: "BDT",
     tran_id: transId,
 
-    success_url: `${config.app_url}/api/v1/payment/confirm?playerId=${playerId}&tranId=${transId}&status=success`,
-    fail_url: `${config.app_url}/api/v1/payment/confirm?playerId=${playerId}&tranId=${transId}&status=fail`,
-    cancel_url: `${config.app_url}/api/v1/payment/confirm?playerId=${playerId}&tranId=${transId}&status=cancel`,
+    success_url: `${config.app_url}/api/v1/payments/confirm?playerId=${playerId}&tranId=${transId}&status=success`,
+    fail_url: `${config.app_url}/api/v1/payments/confirm?playerId=${playerId}&tranId=${transId}&status=fail`,
+    cancel_url: `${config.app_url}/api/v1/payments/confirm?playerId=${playerId}&tranId=${transId}&status=cancel`,
 
     cus_name: player.name,
     cus_email: player.email,
@@ -128,6 +128,7 @@ const createPaymentInDb = async (
     cus_state: "N/A",
     cus_postcode: "1000",
     cus_country: "Bangladesh",
+    cus_phone:"017888651806",
 
     product_name: "Turf Booking",
     product_category: "Sports",
@@ -147,7 +148,7 @@ const createPaymentInDb = async (
   );
 
   const gatewayData = response.data;
-
+console.log(gatewayData,"gateway data")
   // Verify gateway initialization response
   if (
     gatewayData.status !== "SUCCESS" ||

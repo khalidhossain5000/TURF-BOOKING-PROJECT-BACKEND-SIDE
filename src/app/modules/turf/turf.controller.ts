@@ -48,6 +48,21 @@ const getAllTurfs = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const getMyTurfs = catchAsync(async (req: Request, res: Response) => {
+    const result = await turfServices.getMyTurfsFromDb(req.user!.userId, {
+        page: req.query.page as string,
+        limit: req.query.limit as string,
+    });
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Your turfs retrieved successfully",
+        data: result.data,
+        meta: result.meta,
+    });
+});
+
 const getTurfDetails = catchAsync(async (req: Request, res: Response) => {
     const result = await turfServices.getTurfDetailsFromDb(req.params.id as string);
 
@@ -78,7 +93,7 @@ const updateTurf = catchAsync(async (req: Request, res: Response) => {
     const result = await turfServices.updateTurfInDb(
         turfImageFile,
         payload,
-        req.params.turfId as string,
+        req.params.id as string,
         ownerId as string,
     );
 
@@ -134,6 +149,7 @@ const getTurfSlots = catchAsync(
 export const turfController={
     createTurf,
     getAllTurfs,
+    getMyTurfs,
     getTurfDetails,
     updateTurf,
     getTurfSlots,

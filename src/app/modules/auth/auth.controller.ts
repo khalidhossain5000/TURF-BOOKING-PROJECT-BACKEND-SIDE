@@ -116,7 +116,6 @@ const getMe = catchAsync(async (req: Request, res: Response) => {
   const user = req.user as unknown as IRequestUser;
 
 
-console.log(req.user,"here we go req user is here",req)
 
   if (!user) {
     throw new AppError(

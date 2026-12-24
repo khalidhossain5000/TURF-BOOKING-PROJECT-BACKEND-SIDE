@@ -7,6 +7,7 @@ import { turfRoutes } from "./app/modules/turf/turf.route"
 import { notFound } from "./app/middleware/notFound"
 import { authRoutes } from "./app/modules/auth/auth.route"
 import { globalErrorHandler } from "./app/middleware/globalError"
+import { analyticsRoutes } from "./app/modules/analytics/analytics.route"
 
 
 const app:Application=express()
@@ -24,10 +25,12 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
+
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/turfs", turfRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/analytics", analyticsRoutes);
 
 
 
