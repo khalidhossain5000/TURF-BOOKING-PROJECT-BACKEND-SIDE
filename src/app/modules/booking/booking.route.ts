@@ -13,7 +13,12 @@ router.get(
   bookingController.getMyBookings,
 );
 
+
+
 router.post("/", auth(Role.PLAYER),validateRequest(bookingValidation.createBookingSchema),bookingController.createBooking,);
+
+
+
 // Owner: Get all bookings of own turfs
 router.get(
   "/owner-bookings",

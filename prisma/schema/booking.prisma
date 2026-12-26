@@ -9,7 +9,7 @@ model Booking {
 
   payments Payment[]
 
-
+  
   date      DateTime      @db.Date
   startHour Int
   amount    Int
